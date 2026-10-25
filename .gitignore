@@ -1,0 +1,15 @@
+# Local secrets and runtime data
+backend/.env
+backend/.venv/
+backend/storage/
+backend/*.log
+backend/*.pdf
+frontend/node_modules/
+frontend/dist/
+.uv-cache/
+
+# Python bytecode and local databases
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite3
