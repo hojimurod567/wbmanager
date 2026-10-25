@@ -1,0 +1,465 @@
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Fira Sans', 'Segoe UI', sans-serif;
+  --font-mono: 'Fira Code', Consolas, monospace;
+}
+
+@layer base {
+  body {
+   
+    
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+}
+
+/* Keep account identity separate from actions at compact desktop widths. */
+@media (min-width: 761px) and (max-width: 1180px) {
+  .header-main-row { flex-wrap: wrap; justify-content: flex-start; padding-block: .65rem; }
+  .header-title-group { flex: 1 1 260px; }
+  .header-actions { flex: 1 1 100%; justify-content: flex-end; flex-wrap: wrap; }
+  .user-badge { margin-right: auto; }
+}
+
+/* Persistent light/dark appearance and compact settings controls. */
+html, body, #root { min-height: 100%; }
+body, button, input, select, textarea { transition: background-color .18s ease, color .18s ease, border-color .18s ease; }
+.app-content .hover\:bg-slate-50:hover { background-color: #303146 !important; }
+.settings-hero { background: linear-gradient(115deg, #6d28d9 0%, #4f46e5 55%, #172554 100%); }
+.app-topbar { min-height: 48px; box-shadow: 0 1px 0 rgb(255 255 255 / 3%); }
+.app-sidebar { background: #252638; }
+.app-topbar .header-icon-button { position: relative; display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border: 0; border-radius: 9px; background: transparent; color: #c4c7d6; cursor: pointer; transition: background .15s ease, color .15s ease; }
+.app-topbar .header-icon-button:hover { color: #fff; background: rgb(255 255 255 / 9%); }
+.app-topbar .shop-switcher > button { max-width: 152px; border-color: rgb(255 255 255 / 12%); background: rgb(255 255 255 / 5%); color: #e4e5ed; }
+.app-topbar .shop-switcher > button:hover { background: rgb(255 255 255 / 10%); }
+.app-topbar .user-badge-copy > div:last-child { color: #aeb1c1; }
+.choice-card { border-color: #dbe3ee; background: #fff; color: #1e293b; cursor: pointer; }
+.choice-card:hover { border-color: #a78bfa; background: #faf8ff; }
+.choice-card.selected { border-color: #7c3aed; background: #f5f3ff; box-shadow: 0 0 0 2px rgb(124 58 237 / 12%); }
+
+html.dark body { background-color: #0b1220; color: #e5e7eb; color-scheme: dark; }
+html.dark .bg-white { background-color: #111827 !important; }
+html.dark .bg-slate-50 { background-color: #0b1220 !important; }
+html.dark .bg-slate-100 { background-color: #1f2937 !important; }
+html.dark .bg-slate-200 { background-color: #334155 !important; }
+/* Keep translucent light surfaces from turning gray in the dark theme. */
+html.dark .bg-slate-50\/50 { background-color: #0b1220 !important; }
+html.dark .bg-slate-50\/60,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/80 { background-color: #111827 !important; }
+html.dark .bg-slate-100\/70,
+html.dark .bg-slate-100\/80 { background-color: #1f2937 !important; }
+html.dark .text-slate-950, html.dark .text-slate-900, html.dark .text-slate-800 { color: #f1f5f9 !important; }
+html.dark .text-slate-700, html.dark .text-slate-600 { color: #cbd5e1 !important; }
+html.dark .text-slate-500, html.dark .text-slate-400 { color: #94a3b8 !important; }
+html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-slate-300 { border-color: #334155 !important; }
+html.dark .divide-slate-100 > :not(:last-child), html.dark .divide-slate-200 > :not(:last-child) { border-color: #334155 !important; }
+html.dark input:not([type="checkbox"]), html.dark select, html.dark textarea { background-color: #111827; color: #e5e7eb; border-color: #475569; }
+html.dark input::placeholder, html.dark textarea::placeholder { color: #94a3b8; }
+html.dark .settings-panel { background: #111827; border-color: #334155; }
+html.dark .choice-card { background: #0f172a; color: #e2e8f0; border-color: #334155; }
+html.dark .choice-card:hover { background: #172033; border-color: #8b5cf6; }
+html.dark .choice-card.selected { background: #241b3a; border-color: #8b5cf6; }
+html.dark .choice-card .bg-slate-100 { background: #263244 !important; color: #e2e8f0 !important; }
+html.dark .settings-page .text-slate-900 { color: #f8fafc !important; }
+html.dark .settings-page .text-slate-500 { color: #aab7ca !important; }
+html.dark .hover\:bg-slate-50:hover { background-color: #1f2937 !important; }
+html.dark .bg-purple-50, html.dark .bg-violet-50 { background-color: #2e1d47 !important; }
+html.dark .bg-indigo-50, html.dark .bg-blue-50, html.dark .bg-sky-50 { background-color: #172b46 !important; }
+html.dark .bg-emerald-50, html.dark .bg-green-50, html.dark .bg-teal-50 { background-color: #12352f !important; }
+html.dark .bg-amber-50, html.dark .bg-yellow-50 { background-color: #3b2c16 !important; }
+html.dark .bg-rose-50, html.dark .bg-red-50, html.dark .bg-pink-50 { background-color: #3c202b !important; }
+html.dark .bg-orange-50 { background-color: #3a281c !important; }
+html.dark .text-purple-700, html.dark .text-purple-800, html.dark .text-purple-900,
+html.dark .text-violet-700, html.dark .text-violet-800, html.dark .text-violet-900,
+html.dark .text-indigo-700, html.dark .text-indigo-800, html.dark .text-indigo-900,
+html.dark .text-blue-700, html.dark .text-blue-800, html.dark .text-blue-900,
+html.dark .text-emerald-700, html.dark .text-emerald-800, html.dark .text-emerald-900,
+html.dark .text-green-700, html.dark .text-green-800, html.dark .text-green-900,
+html.dark .text-rose-700, html.dark .text-rose-800, html.dark .text-rose-900,
+html.dark .text-red-700, html.dark .text-red-800, html.dark .text-red-900,
+html.dark .text-amber-700, html.dark .text-amber-800, html.dark .text-amber-900,
+html.dark .text-orange-700, html.dark .text-orange-800, html.dark .text-orange-900 { filter: brightness(1.45); }
+
+/* Keep the workspace usable when opened in a narrow in-app browser panel. */
+.mobile-sidebar-backdrop { display: none; }
+@media (max-width: 760px) {
+  [data-app-sidebar] { display: none !important; }
+  [data-app-sidebar][data-mobile-open="true"] {
+    display: flex !important;
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(82vw, 290px) !important;
+    box-shadow: 18px 0 50px rgb(15 23 42 / 28%);
+  }
+  .mobile-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    border: 0;
+    background: rgb(2 6 23 / 55%);
+  }
+  [data-app-shell] > div:nth-of-type(2) { width: 100%; min-width: 0; }
+  header .max-w-7xl { padding-left: .75rem; padding-right: .75rem; }
+  header .max-w-7xl > div:first-child { min-height: 3.75rem; height: auto; gap: .4rem; }
+  header .header-main-row { flex-wrap: wrap; justify-content: flex-start; padding-block: .55rem; }
+  header .header-title-group { flex: 1 1 100%; }
+  header .header-actions { width: 100%; flex: 1 1 100%; justify-content: flex-end; }
+  header .user-badge { margin-right: auto; }
+  header .user-badge-copy { display: block !important; }
+  header .user-badge-copy > div:first-child { max-width: 7rem; }
+  header .max-w-7xl > div:first-child > div:first-child { min-width: 0; gap: .4rem; }
+  header .max-w-7xl h1 { max-width: 45vw; font-size: .875rem; line-height: 1.15; }
+  header .max-w-7xl > div:first-child p { display: none; }
+  header .max-w-7xl > div:first-child > div:last-child { gap: .35rem; }
+  .app-topbar [data-header-sync], .app-topbar [data-header-demo] { display: inline-flex !important; }
+  .app-topbar .header-main-row { min-height: 48px !important; flex-wrap: nowrap !important; gap: .35rem; }
+  .app-topbar .header-title-group { flex: 1 1 auto !important; }
+  .app-topbar .header-actions { width: auto !important; flex: 0 0 auto !important; gap: .15rem !important; }
+  .app-topbar .header-icon-button { width: 29px; height: 29px; }
+  .app-topbar .user-badge { gap: .25rem; }
+  .app-topbar .user-badge-copy { display: none !important; }
+  .app-topbar .header-search input { width: 5rem; }
+  [data-header-token] { width: 2.4rem; height: 2.4rem; justify-content: center; padding: .4rem !important; overflow: hidden; }
+  [data-header-token] > span { display: none !important; }
+  header .grid.grid-cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  header .grid.grid-cols-4 > div { min-width: 0; padding-left: .5rem; padding-right: .5rem; font-size: 10px; }
+  main.max-w-7xl { padding: .75rem; }
+  .settings-page .settings-panel { padding: 1rem; }
+  .settings-page .choice-card { min-height: 4.25rem; }
+}
+
+/* ── Top-level @page rule for thermal printer standards ───────────────────── */
+@page {
+  size: 58mm 40mm;
+  margin: 0mm;
+}
+
+/* ── Print layout specifically optimized for thermal barcode & marking printers ── */
+@media print {
+  @page {
+    size: 58mm 40mm;
+    margin: 0;
+  }
+
+  html, body {
+    width: 58mm !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Reset any screen wrapper (App.tsx flex, h-screen, overflow-hidden) */
+  #root,
+  #root > div,
+  main,
+  .h-screen,
+  .overflow-hidden {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    width: 58mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    position: static !important;
+  }
+
+  .no-print,
+  aside,
+  header,
+  nav,
+  footer {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 58mm !important;
+    position: static !important;
+  }
+
+  /* 58x40 mm WB FBS Assembly Sticker */
+  .thermal-page-58x40 {
+    width: 58mm !important;
+    height: 40mm !important;
+    max-width: 58mm !important;
+    max-height: 40mm !important;
+    min-height: 40mm !important;
+    page-break-after: always !important;
+    page-break-inside: avoid !important;
+    break-after: page !important;
+    break-inside: avoid !important;
+    box-sizing: border-box !important;
+    padding: 2mm 3mm !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  /* 40x30 mm Compact Sticker */
+  .thermal-page-40x30 {
+    width: 40mm !important;
+    height: 30mm !important;
+    max-width: 40mm !important;
+    max-height: 30mm !important;
+    min-height: 30mm !important;
+    page-break-after: always !important;
+    page-break-inside: avoid !important;
+    break-after: page !important;
+    break-inside: avoid !important;
+    box-sizing: border-box !important;
+    padding: 1.5mm 2mm !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  /* Product Marking Label (58x40 mm exact thermal standard) */
+  .thermal-product-label {
+    width: 58mm !important;
+    height: 40mm !important;
+    max-width: 58mm !important;
+    max-height: 40mm !important;
+    min-height: 40mm !important;
+    page-break-after: auto !important;
+    page-break-inside: avoid !important;
+    break-after: page !important;
+    break-inside: avoid !important;
+    box-sizing: border-box !important;
+    padding: 1.5mm 2mm 1mm 2mm !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    overflow: hidden !important;
+    font-family: "Times New Roman", Times, Georgia, serif !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+    line-height: 1.15 !important;
+  }
+
+  .thermal-product-label:not(:last-child) {
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+}
+
+@media screen {
+  .print-only {
+    display: none !important;
+  }
+}
+
+/* WB Manager design system — dense operations UI, dark glass surfaces, clear status colors. */
+:root {
+  color-scheme: light;
+  --app-bg: #f1f5f9;
+  --app-surface: #ffffff;
+  --app-surface-raised: #ffffff;
+  --app-surface-subtle: #f8fafc;
+  --app-surface-sidebar: #ffffff;
+  --app-surface-header: rgb(255 255 255 / 88%);
+  --app-foreground: #0f172a;
+  --app-secondary: #334155;
+  --app-muted: #64748b;
+  --app-border: #cbd5e1;
+  --app-accent: #16a34a;
+  --app-accent-hover: #15803d;
+  --app-accent-soft: #dcfce7;
+  --app-ring: #16a34a;
+  --app-shadow: 0 12px 28px rgb(15 23 42 / 7%);
+  font-family: 'Fira Sans', 'Segoe UI', sans-serif;
+}
+
+html.dark {
+  color-scheme: dark;
+  --app-bg: #0f172a;
+  --app-surface: #1b2336;
+  --app-surface-raised: #202b40;
+  --app-surface-subtle: #272f42;
+  --app-surface-sidebar: rgb(13 20 35 / 96%);
+  --app-surface-header: rgb(15 23 42 / 88%);
+  --app-foreground: #f8fafc;
+  --app-secondary: #cbd5e1;
+  --app-muted: #a8b4c7;
+  --app-border: #475569;
+  --app-accent: #22c55e;
+  --app-accent-hover: #4ade80;
+  --app-accent-soft: #163526;
+  --app-ring: #4ade80;
+  --app-shadow: 0 16px 36px rgb(0 0 0 / 22%);
+}
+
+@media screen {
+  html, body, #root { min-height: 100%; }
+  body {
+    margin: 0;
+    background: var(--app-bg);
+    color: var(--app-foreground);
+    font-family: 'Fira Sans', 'Segoe UI', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; }
+  button { transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--app-ring) 75%, transparent);
+    outline-offset: 2px;
+  }
+  [data-app-shell] { background: var(--app-bg) !important; color: var(--app-foreground); }
+  .app-content {
+    color: var(--app-foreground) !important;
+    max-width: none;
+    background: transparent;
+  }
+  .app-content .bg-white, .bg-surface-card { background-color: var(--app-surface) !important; }
+  .app-content .bg-slate-50, .bg-surface-subtle { background-color: var(--app-surface-subtle) !important; }
+  .app-content .bg-slate-100, .bg-surface-inset { background-color: var(--app-surface-raised) !important; }
+  .app-content .bg-slate-200 { background-color: color-mix(in srgb, var(--app-border) 30%, var(--app-surface)) !important; }
+  .app-content .border-slate-50, .app-content .border-slate-100, .app-content .border-slate-200,
+  .app-content .border-slate-300, .app-content .border-white\/\[\.06\] { border-color: color-mix(in srgb, var(--app-border) 62%, transparent) !important; }
+  .app-content .divide-slate-100 > :not(:last-child), .app-content .divide-slate-200 > :not(:last-child) {
+    border-color: color-mix(in srgb, var(--app-border) 55%, transparent) !important;
+  }
+  .app-content .text-slate-950, .app-content .text-slate-900, .app-content .text-slate-800 { color: var(--app-foreground) !important; }
+  .app-content .text-slate-700, .app-content .text-slate-600, .app-content .text-slate-300 { color: var(--app-secondary) !important; }
+  .app-content .text-slate-500, .app-content .text-slate-400 { color: var(--app-muted) !important; }
+  .app-content .text-slate-100, .app-content .text-slate-200 { color: var(--app-foreground) !important; }
+  .app-content input:not([type='checkbox']), .app-content input:not([type='radio']),
+  .app-content select, .app-content textarea {
+    border-color: var(--app-border);
+    border-radius: 11px;
+    background-color: var(--app-surface-subtle);
+    color: var(--app-foreground);
+  }
+  .app-content input::placeholder, .app-content textarea::placeholder { color: var(--app-muted); opacity: .9; }
+  .app-content table { border-collapse: separate; border-spacing: 0; }
+  .app-content table thead { background-color: var(--app-surface-subtle) !important; }
+  .app-content table th { color: var(--app-muted); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+  .app-content table tbody tr { transition: background-color 150ms ease; }
+  .app-content table tbody tr:hover { background-color: color-mix(in srgb, var(--app-accent) 5%, var(--app-surface)); }
+  .app-content .bg-surface-card, .app-content .bg-white {
+    border-color: color-mix(in srgb, var(--app-border) 60%, transparent);
+    box-shadow: var(--app-shadow);
+  }
+  .app-content button[class*='bg-purple-600'], .app-content button[class*='bg-purple-700'],
+  .app-content button[class*='bg-violet-600'], .app-content button[class*='bg-violet-700'],
+  .app-content button[class*='bg-indigo-600'], .app-content button[class*='bg-indigo-700'] {
+    background-color: var(--app-accent) !important;
+    border-color: transparent !important;
+    color: #fff !important;
+    box-shadow: 0 5px 14px rgb(34 197 94 / 18%);
+  }
+  .app-content button[class*='bg-purple-600']:hover, .app-content button[class*='bg-purple-700']:hover,
+  .app-content button[class*='bg-violet-600']:hover, .app-content button[class*='bg-violet-700']:hover,
+  .app-content button[class*='bg-indigo-600']:hover, .app-content button[class*='bg-indigo-700']:hover {
+    background-color: var(--app-accent-hover) !important;
+  }
+  .app-content button[class*='bg-gradient-to-r'][class*='from-purple-'] {
+    background-image: linear-gradient(105deg, #16a34a, #22c55e) !important;
+    color: #fff !important;
+  }
+  .app-content button:disabled { cursor: not-allowed; filter: saturate(.55); }
+  .app-topbar {
+    min-height: 60px;
+    border-color: color-mix(in srgb, var(--app-border) 45%, transparent) !important;
+    background: var(--app-surface-header) !important;
+    color: var(--app-foreground) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--app-border) 45%, transparent), 0 8px 24px rgb(15 23 42 / 4%);
+  }
+  .app-topbar .header-main-row { min-height: 60px; }
+  .app-topbar h1, .app-topbar .user-badge-copy > div:first-child { color: var(--app-foreground); }
+  .app-topbar .text-slate-100, .app-topbar .text-slate-200, .app-topbar .text-slate-300 { color: var(--app-secondary) !important; }
+  .app-topbar .text-slate-400, .app-topbar .text-slate-500 { color: var(--app-muted) !important; }
+  .app-topbar .header-icon-button { color: var(--app-secondary); }
+  .app-topbar .header-icon-button:hover { color: var(--app-foreground); background: color-mix(in srgb, var(--app-border) 28%, transparent); }
+  .app-topbar .shop-switcher > button { border-color: var(--app-border); background: var(--app-surface); color: var(--app-foreground); }
+  .app-topbar .bg-white { background-color: var(--app-surface) !important; color: var(--app-foreground) !important; }
+  .app-topbar .border-slate-100, .app-topbar .border-slate-200 { border-color: var(--app-border) !important; }
+  .app-sidebar {
+    border-color: color-mix(in srgb, var(--app-border) 38%, transparent) !important;
+    background: var(--app-surface-sidebar) !important;
+    box-shadow: 8px 0 24px rgb(15 23 42 / 5%);
+  }
+  html:not(.dark) .app-sidebar { color: #475569 !important; }
+  html:not(.dark) .app-sidebar .text-slate-100 { color: #0f172a !important; }
+  html:not(.dark) .app-sidebar .text-slate-300 { color: #475569 !important; }
+  html:not(.dark) .app-sidebar .text-slate-400 { color: #64748b !important; }
+  html:not(.dark) .app-sidebar .text-slate-500 { color: #94a3b8 !important; }
+  .sidebar-nav-item { min-height: 40px; border-radius: 10px; }
+  .app-sidebar .sidebar-nav-item[aria-current='page'] { background: rgb(34 197 94 / 14%) !important; color: #ecfdf5 !important; }
+  .app-sidebar .sidebar-nav-item[aria-current='page'] svg { color: #4ade80 !important; }
+  .app-sidebar .sidebar-nav-item[aria-current='page'] > span:first-child { background: #4ade80; }
+  html:not(.dark) .app-sidebar .sidebar-nav-item:hover { background: #f1f5f9 !important; color: #0f172a !important; }
+  html:not(.dark) .app-sidebar .sidebar-nav-item[aria-current='page'] { background: #dcfce7 !important; color: #166534 !important; }
+  html:not(.dark) .app-sidebar .sidebar-nav-item[aria-current='page'] svg { color: #16a34a !important; }
+  html:not(.dark) .app-sidebar .sidebar-nav-item[aria-current='page'] > span:first-child { background-color: #16a34a; }
+  .app-sidebar [class*='bg-violet-600'] { background-color: #7c3aed !important; }
+  .settings-hero { background: linear-gradient(120deg, #172033 0%, #1e293b 56%, #14532d 140%) !important; }
+  .app-gradient-hero { background: linear-gradient(120deg, #172033 0%, #1e293b 58%, #14532d 145%) !important; }
+  .app-chart-panel { background: #111b2e !important; color: #f8fafc !important; border-color: #334155 !important; }
+  .app-chart-panel .text-slate-100, .app-chart-panel .text-slate-900 { color: #f8fafc !important; }
+  .app-chart-panel .bg-surface-inset { background-color: #0f172a !important; }
+  .app-gradient-hero { border: 1px solid rgb(255 255 255 / 9%); }
+  .auth-page {
+    overflow-x: hidden;
+    background: radial-gradient(ellipse at 15% 15%, rgb(34 197 94 / 12%), transparent 33%),
+      radial-gradient(ellipse at 95% 90%, rgb(59 130 246 / 10%), transparent 32%), var(--app-bg);
+    color: var(--app-foreground);
+  }
+  .auth-layout {
+    border: 1px solid color-mix(in srgb, var(--app-border) 52%, transparent);
+    background: var(--app-surface);
+    box-shadow: 0 28px 70px rgb(2 6 23 / 22%);
+  }
+  .auth-intro { min-height: 430px; background: linear-gradient(145deg, #111b2e, #1e293b 64%, #14532d 150%); }
+  .auth-card { min-width: 0; color: var(--app-foreground); }
+  .auth-card .text-slate-900 { color: var(--app-foreground) !important; }
+  .auth-card .text-slate-500 { color: var(--app-muted) !important; }
+  .auth-page .text-slate-500 { color: var(--app-muted) !important; }
+  .auth-logo { background: #16a34a; color: white; box-shadow: 0 8px 20px rgb(34 197 94 / 25%); }
+  .auth-card-icon { background: var(--app-accent-soft); color: var(--app-accent); }
+  .auth-mobile-brand { color: var(--app-foreground); }
+  .google-sign-in { max-width: 100%; overflow: hidden; }
+  .google-sign-in iframe { max-width: 100%; }
+  .app-content .max-w-7xl { max-width: 1520px; }
+
+  @media (max-width: 760px) {
+    .auth-page { padding: 14px !important; }
+    .auth-layout { max-width: 420px; border-radius: 22px; }
+    .auth-card { padding: 24px 20px !important; }
+    .app-content { padding: 16px 12px 24px !important; }
+    .app-content .rounded-3xl { border-radius: 18px; }
+    .app-content .rounded-2xl { border-radius: 14px; }
+    .app-content button { min-height: 40px; }
+    .app-sidebar .sidebar-nav-item { min-height: 44px; }
+    .app-content input:not([type='checkbox']), .app-content select { min-height: 42px; }
+    .app-content table { min-width: 640px; }
+    .app-topbar .header-main-row { min-height: 52px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+}
