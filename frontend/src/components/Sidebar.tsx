@@ -3,10 +3,11 @@ import {
   Home, LayoutDashboard, Boxes, ChevronLeft, ChevronRight, Warehouse,
   Settings2, Database, LogOut, TrendingUp, Megaphone,
   ScanSearch,
+  ImagePlus,
 } from 'lucide-react';
 import { usePreferences } from '../preferences';
 
-export type NavPage = 'home' | 'dashboard' | 'products' | 'warehouse' | 'finance' | 'analytics' | 'niche' | 'advertising' | 'settings';
+export type NavPage = 'home' | 'dashboard' | 'products' | 'warehouse' | 'finance' | 'analytics' | 'niche' | 'advertising' | 'imageEnhancer' | 'settings';
 
 interface SidebarProps {
   activePage: NavPage;
@@ -42,6 +43,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         { id: 'analytics' as NavPage, label: 'Аналитик бо ИИ', icon: TrendingUp, badge: undefined },
         { id: 'niche' as NavPage, label: 'Анализи нишӣ', icon: ScanSearch, badge: undefined },
         { id: 'advertising' as NavPage, label: 'Рекламаи WB', icon: Megaphone, badge: undefined },
+        { id: 'imageEnhancer' as NavPage, label: 'Сифати акс бо ИИ', icon: ImagePlus, badge: undefined },
       ],
     },
     {

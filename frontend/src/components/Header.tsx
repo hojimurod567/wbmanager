@@ -5,7 +5,7 @@ import type { Order } from '../types';
 import { usePreferences } from '../preferences';
 
 interface HeaderProps {
-  activePage?: 'home' | 'dashboard' | 'products' | 'warehouse' | 'finance' | 'analytics' | 'niche' | 'advertising' | 'settings';
+  activePage?: 'home' | 'dashboard' | 'products' | 'warehouse' | 'finance' | 'analytics' | 'niche' | 'advertising' | 'imageEnhancer' | 'settings';
   onToggleSidebar?: () => void;
   settings: AppSettings | null;
   onOpenTokenModal: () => void;
@@ -73,6 +73,7 @@ export const Header: React.FC<HeaderProps> = ({
     analytics: { title: 'Аналитик с ИИ', subtitle: 'Таҳлил ва хулоса аз маълумоти маркетплейс' },
     niche: { title: 'Анализи нишӣ', subtitle: 'Муқоисаи категорияҳо ва маҳсулоти Wildberries' },
     advertising: { title: 'Рекламаи Wildberries', subtitle: 'Маъракаҳо ва идоракунии бидҳои рекламавӣ' },
+    imageEnhancer: { title: 'Сифати акс бо ИИ', subtitle: 'Беҳтар кардани аксҳои маҳсулот бо Real-ESRGAN' },
     settings: { title: t('settingsTitle'), subtitle: t('settingsDescription') },
   };
 

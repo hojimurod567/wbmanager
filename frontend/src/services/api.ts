@@ -117,6 +117,17 @@ const apiFetch = (input: RequestInfo | URL, init?: RequestInit) => {
 };
 
 export const api = {
+  async upscaleProductImage(file: File, scale: 2 | 4): Promise<Blob> {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('scale', String(scale));
+    const res = await apiFetch(`${BASE_URL}/image-tools/upscale`, { method: 'POST', body: formData });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.detail || 'Аксро беҳтар кардан нашуд');
+    }
+    return res.blob();
+  },
   async getAdvertisingTokenStatus(): Promise<{ has_promotion_token: boolean; promotion_token_masked: string; has_marketplace_token: boolean; token_type: string; promotion_scope: boolean; read_only: boolean; expired: boolean }> {
     const res = await apiFetch(`${BASE_URL}/advertising/token`);
     const data = await res.json().catch(() => ({}));

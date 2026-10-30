@@ -13,6 +13,7 @@ import { SettingsView } from './components/SettingsView';
 import { AnalyticsView } from './components/AnalyticsView';
 import { NicheAnalysisView } from './components/NicheAnalysisView';
 import { AdvertisingView } from './components/AdvertisingView';
+import { ImageEnhancerView } from './components/ImageEnhancerView';
 import type { Order, AppSettings, ProductItem, GroupedOrder } from './types';
 import { api, setActiveShopId } from './services/api';
 import { Sparkles, Key, AlertTriangle, CheckCircle2 } from 'lucide-react';
@@ -41,6 +42,7 @@ const AuthenticatedApp: React.FC<{ user: AppUser; logout: () => Promise<void> }>
     analytics: '/analytics',
     niche: '/niche-analysis',
     advertising: '/advertising',
+    imageEnhancer: '/image-enhancer',
     settings: '/settings',
   };
   const homeTabPaths: Record<string, string> = {
@@ -602,6 +604,7 @@ const AuthenticatedApp: React.FC<{ user: AppUser; logout: () => Promise<void> }>
           )}
           {activePage === 'niche' && <NicheAnalysisView />}
           {activePage === 'advertising' && <AdvertisingView />}
+          {activePage === 'imageEnhancer' && <ImageEnhancerView />}
         </main>
 
         {/* Footer */}
