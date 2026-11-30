@@ -117,7 +117,7 @@ const apiFetch = (input: RequestInfo | URL, init?: RequestInit) => {
 };
 
 export const api = {
-  async upscaleProductImage(file: File, scale: 2 | 4): Promise<Blob> {
+  async upscaleProductImage(file: File, scale: 2 | 4): Promise<{ blob: Blob; width: number; height: number; originalWidth: number; originalHeight: number; processedWidth: number; processedHeight: number }> {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('scale', String(scale));
@@ -126,7 +126,15 @@ export const api = {
       const data = await res.json().catch(() => ({}));
       throw new Error(data.detail || 'Аксро беҳтар кардан нашуд');
     }
-    return res.blob();
+    return {
+      blob: await res.blob(),
+      width: Number(res.headers.get('X-Image-Width')),
+      height: Number(res.headers.get('X-Image-Height')),
+      originalWidth: Number(res.headers.get('X-Image-Original-Width')),
+      originalHeight: Number(res.headers.get('X-Image-Original-Height')),
+      processedWidth: Number(res.headers.get('X-Image-Processed-Width')),
+      processedHeight: Number(res.headers.get('X-Image-Processed-Height')),
+    };
   },
   async getAdvertisingTokenStatus(): Promise<{ has_promotion_token: boolean; promotion_token_masked: string; has_marketplace_token: boolean; token_type: string; promotion_scope: boolean; read_only: boolean; expired: boolean }> {
     const res = await apiFetch(`${BASE_URL}/advertising/token`);
@@ -671,12 +679,29 @@ export const api = {
     return res.json();
   },
 
-  async getReportDetails(reportId: number, limit = 100): Promise<{ rows: any[]; is_mock: boolean; report_id: number; count?: number }> {
-    const res = await apiFetch(`${BASE_URL}/finance/report/${reportId}/details?limit=${limit}`, {
+  async getReportDetails(reportId: number, limit = 1000, rrdId = 0): Promise<{ rows: any[]; is_mock: boolean; report_id: number; count?: number }> {
+    const res = await apiFetch(`${BASE_URL}/finance/report/${reportId}/details?limit=${limit}&rrd_id=${rrdId}`, {
       method: 'POST',
     });
     if (!res.ok) throw new Error('Хатогӣ ҳангоми гирифтани тафсилоти ҳисобот');
     return res.json();
+  },
+
+  async getAllReportDetails(reportId: number): Promise<{ rows: any[]; is_mock: boolean; report_id: number; count?: number; truncated?: boolean }> {
+    const all: any[] = [];
+    let rrdId = 0;
+    let pages = 0;
+    while (pages < 10) {
+      const result = await api.getReportDetails(reportId, 1000, rrdId);
+      const rows = result.rows || [];
+      all.push(...rows);
+      if (rows.length < 1000) return { ...result, rows: all, count: all.length };
+      const lastRrdId = Number(rows[rows.length - 1]?.rrdId || 0);
+      if (!lastRrdId || lastRrdId <= rrdId) return { ...result, rows: all, count: all.length, truncated: true };
+      rrdId = lastRrdId;
+      pages += 1;
+    }
+    return { rows: all, is_mock: false, report_id: reportId, count: all.length, truncated: true };
   },
 
   async getUnitEconomics(params?: { search?: string; category?: string; limit?: number; offset?: number }): Promise<any> {

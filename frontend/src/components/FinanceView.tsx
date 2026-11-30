@@ -21,7 +21,7 @@ import {
   Lightbulb,
 } from 'lucide-react';
 import { api } from '../services/api';
-import type { SalesReportSummary, SalesReportDetailRow, UnitEconomicsItem, ProductProfitRow, ProductProfitSummary } from '../types';
+import type { SalesReportSummary, SalesReportDetailRow, UnitEconomicsItem, ProductProfitRow, ProductProfitSummary, FinanceExpenseTotals } from '../types';
 
 export const FinanceView: React.FC<{ initialTab?: 'reports' | 'products' }> = ({ initialTab = 'reports' }) => {
   // Top level state
@@ -62,6 +62,9 @@ export const FinanceView: React.FC<{ initialTab?: 'reports' | 'products' }> = ({
   const [expandedReportId, setExpandedReportId] = useState<number | null>(null);
   const [reportDetails, setReportDetails] = useState<{ [reportId: number]: SalesReportDetailRow[] }>({});
   const [isLoadingDetails, setIsLoadingDetails] = useState<number | null>(null);
+  const [expenseTotals, setExpenseTotals] = useState<FinanceExpenseTotals | null>(null);
+  const [isLoadingExpenseTotals, setIsLoadingExpenseTotals] = useState(false);
+  const [expenseDataNotice, setExpenseDataNotice] = useState<string | null>(null);
 
   // Custom Calculator State
   const [calcArticle, setCalcArticle] = useState<string>('ABC-KuragaKor500');
@@ -90,14 +93,18 @@ export const FinanceView: React.FC<{ initialTab?: 'reports' | 'products' }> = ({
       const now = new Date();
       const fromDate = new Date();
       fromDate.setDate(now.getDate() - daysFilter);
+      const asLocalDate = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+      setIsLoadingExpenseTotals(true);
+      setExpenseDataNotice(null);
 
       const repRes = await api.getSalesReports({
-        date_from: fromDate.toISOString().split('T')[0],
-        date_to: now.toISOString().split('T')[0],
+        date_from: asLocalDate(fromDate),
+        date_to: asLocalDate(now),
         period: periodType,
         limit: 50
       });
       setReports(repRes.reports || []);
+      const reportList: SalesReportSummary[] = repRes.reports || [];
       setFinanceError(repRes.error || null);
       setFinanceNotice(repRes.error || repRes.notice || null);
       if (!repRes.has_token) {
@@ -106,6 +113,37 @@ export const FinanceView: React.FC<{ initialTab?: 'reports' | 'products' }> = ({
       }
       if (repRes.error && (repRes.status_code === 401 || repRes.status_code === 403)) {
         setTokenRequired(true);
+      }
+
+      // List summaries omit some expense fields. Fetch every paginated detail row and
+      // aggregate real charge columns; keep opaque deductionSum separate to avoid double counting.
+      if (reportList.length) {
+        try {
+          const detailResults = await Promise.all(reportList.map((report) => api.getAllReportDetails(report.reportId)));
+          const rows = detailResults.flatMap((result) => result.rows || []);
+          const sum = (field: keyof SalesReportDetailRow) => rows.reduce((total, row) => total + (Number.parseFloat(String(row[field] ?? 0)) || 0), 0);
+          const delivery = sum('deliveryService');
+          const penalties = sum('penalty');
+          const storage = sum('paidStorage');
+          const acceptance = sum('paidAcceptance');
+          const deductions = sum('deduction');
+          const paymentFees = sum('acquiringFee');
+          const additionalPayments = sum('additionalPayment');
+          const rowPayout = sum('forPay');
+          const rowSales = sum('retailAmount');
+          const wbCommission = sum('ppvzSalesCommission');
+          const total = delivery + penalties + storage + acceptance + deductions + paymentFees;
+          setExpenseTotals({ delivery, penalties, storage, acceptance, deductions, paymentFees, additionalPayments, wbCommission, total, uncategorized: Math.max(0, rowSales - rowPayout - wbCommission - delivery - penalties - storage - acceptance - deductions - paymentFees - additionalPayments) });
+          if (detailResults.some((result) => result.truncated)) setExpenseDataNotice('Тафсилот аз лимити 10 000 сатр гузашт; рақамҳо барои чунин ҳисоботҳо пурра нестанд.');
+          else if (rows.length === 0 && reportList.length) setExpenseDataNotice('Тафсилоти сатрӣ аз WB дастрас нашуд; нишондиҳандаҳо аз ҷамъбасти ҳисоботҳо истифода мебаранд.');
+        } catch {
+          setExpenseDataNotice('Тафсилоти хароҷот бор нашуд; ҳоло ҷамъбасти ҳисоботҳо нишон дода мешавад.');
+        } finally {
+          setIsLoadingExpenseTotals(false);
+        }
+      } else {
+        setExpenseTotals(null);
+        setIsLoadingExpenseTotals(false);
       }
 
       // 3. Unit Economics from Excel
@@ -174,7 +212,7 @@ export const FinanceView: React.FC<{ initialTab?: 'reports' | 'products' }> = ({
     if (!reportDetails[reportId]) {
       setIsLoadingDetails(reportId);
       try {
-        const res = await api.getReportDetails(reportId, 100);
+        const res = await api.getAllReportDetails(reportId);
         setReportDetails(prev => ({ ...prev, [reportId]: res.rows || [] }));
       } catch (err) {
         console.error('Failed to load report details:', err);
@@ -227,6 +265,9 @@ export const FinanceView: React.FC<{ initialTab?: 'reports' | 'products' }> = ({
   const totalStorage = reports.reduce((acc, r) => acc + (parseFloat(r.paidStorageSum) || 0), 0);
   const totalAcceptance = reports.reduce((acc, r) => acc + (parseFloat(r.paidAcceptanceSum) || 0), 0);
   const totalDeductions = reports.reduce((acc, r) => acc + (parseFloat(r.deductionSum) || 0), 0);
+  const totalPaymentFees = expenseTotals?.paymentFees ?? 0;
+  const totalExpenses = expenseTotals?.total ?? (totalDelivery + totalPenalties + totalStorage + totalAcceptance + totalDeductions);
+  const totalWbCommission = expenseTotals?.wbCommission ?? Math.max(0, totalRetail - totalForPay - totalDelivery - totalPenalties - totalStorage - totalAcceptance - totalDeductions);
   const hasReportData = reports.length > 0;
 
   // Filter unit economics
@@ -375,7 +416,7 @@ export const FinanceView: React.FC<{ initialTab?: 'reports' | 'products' }> = ({
         </div>
       )}
 
-      {/* Top 4 KPI Cards */}
+      {/* Finance summary */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Balance */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
@@ -449,6 +490,40 @@ export const FinanceView: React.FC<{ initialTab?: 'reports' | 'products' }> = ({
           </div>
         </div>
       </div>
+
+      {activeTab === 'reports' && (
+        <section className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="font-extrabold text-slate-900">Ҳамаи хароҷоти WB дар давраи интихобшуда</h3>
+              <p className="text-xs text-slate-500 mt-1">Тафсилоти ҳар амалиёт ҷамъ карда мешавад; ҷарима ва нигоҳдошт аз сатрҳои воқеӣ гирифта мешаванд.</p>
+            </div>
+            <div className="text-right">
+              <p className="text-xs text-slate-500">Хароҷоти гурӯҳбандишуда</p>
+              <p className="text-2xl font-black text-rose-600">{isLoadingExpenseTotals ? 'Ҳисоб шуда истодааст…' : hasReportData ? `-${totalExpenses.toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽` : '—'}</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3">
+            {[
+              ['Комиссияи WB', totalWbCommission], ['Логистика', expenseTotals?.delivery ?? totalDelivery],
+              ['Қабули пардохтҳо / СБП', totalPaymentFees], ['Нигаҳдорӣ', expenseTotals?.storage ?? totalStorage],
+              ['Қабули мол', expenseTotals?.acceptance ?? totalAcceptance], ['Ҷаримаҳо', expenseTotals?.penalties ?? totalPenalties],
+              ['Дигар нигоҳдоштҳо', expenseTotals?.deductions ?? totalDeductions], ['Иловаҳо', expenseTotals?.additionalPayments ?? 0],
+            ].map(([label, amount]) => (
+              <div key={String(label)} className="rounded-xl bg-slate-50 border border-slate-100 p-3">
+                <p className="text-[11px] text-slate-500">{label}</p>
+                <p className="mt-1 text-sm font-bold text-slate-800">{Number(amount) ? `${Number(amount).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽` : '0 ₽'}</p>
+              </div>
+            ))}
+          </div>
+          {(expenseDataNotice || (expenseTotals && totalPaymentFees === 0)) && (
+            <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-100 rounded-lg p-2">
+              {expenseDataNotice || 'Комиссияи пардохт дар тафсилоти ин давра алоҳида наомад. Ба пардохт дар ҳисоботи WB метавонад аллакай ин нигоҳдоштро дар бар гирад.'}
+              {expenseTotals && totalPaymentFees > 0 ? ' Ҳисоботи WB барои корти бонкӣ, СБП, ҳамён ва қисмпардохт як маблағи умумӣ медиҳад.' : ''}
+            </p>
+          )}
+        </section>
+      )}
 
       {/* Main Tab Navigation */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-3">
@@ -712,11 +787,15 @@ export const FinanceView: React.FC<{ initialTab?: 'reports' | 'products' }> = ({
           <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 flex items-center gap-3">
             <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
             <div className="text-xs text-amber-950 font-medium">
-              <span className="font-bold">Штрафҳо ва Удержанияҳои Wildberries:</span> Дар ин саҳифа ҳамаи ҷаримаҳои маркетплейс (аз ҷумла несвоевременная передача на доставку, отмена заказа, хранение, платная приёмка) ҷамъбаст шудаанд.
+              <span className="font-bold">Хароҷоти Wildberries:</span> логистика, комиссия, қабул ва нигоҳдорӣ, ҷарима ва дигар нигоҳдоштҳо дар ин ҷо ҷудо нишон дода мешаванд. Барои комиссияи пардохт WB метавонад корти бонкӣ, СБП, ҳамён ва қисмпардохтро якҷоя ҳисоб кунад.
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div className="bg-white p-4 rounded-xl border border-slate-200">
+              <span className="text-[11px] font-bold text-slate-500 uppercase">Логистика</span>
+              <p className="text-xl font-black text-rose-600 mt-1">-{(expenseTotals?.delivery ?? totalDelivery).toLocaleString('ru-RU')} ₽</p>
+            </div>
             <div className="bg-white p-4 rounded-xl border border-slate-200">
               <span className="text-[11px] font-bold text-slate-500 uppercase">Ҳамагӣ Штрафҳо (Штрафы)</span>
               <p className="text-xl font-black text-amber-600 mt-1">-{totalPenalties.toLocaleString('ru-RU')} ₽</p>
@@ -728,6 +807,10 @@ export const FinanceView: React.FC<{ initialTab?: 'reports' | 'products' }> = ({
             <div className="bg-white p-4 rounded-xl border border-slate-200">
               <span className="text-[11px] font-bold text-slate-500 uppercase">Қабули пулакӣ (Приёмка)</span>
               <p className="text-xl font-black text-slate-800 mt-1">-{totalAcceptance.toLocaleString('ru-RU')} ₽</p>
+            </div>
+            <div className="bg-white p-4 rounded-xl border border-slate-200">
+              <span className="text-[11px] font-bold text-slate-500 uppercase">Комиссияи пардохт / СБП</span>
+              <p className="text-xl font-black text-indigo-600 mt-1">-{totalPaymentFees.toLocaleString('ru-RU')} ₽</p>
             </div>
           </div>
 

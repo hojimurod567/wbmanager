@@ -205,10 +205,12 @@ export interface SalesReportSummary {
   deliveryServiceSum: string;
   paidStorageSum: string;
   paidAcceptanceSum: string;
+  additionalPaymentSum?: string;
   deductionSum: string;
   penaltySum: string;
-  additionalPaymentSum: string;
   cashbackAmountSum?: string;
+  cashbackDiscountSum?: string;
+  cashbackCommissionChangeSum?: string;
   bankPaymentSum: string;
 }
 
@@ -223,15 +225,39 @@ export interface SalesReportDetailRow {
   retailAmount: string;
   commissionPercent: number;
   ppvzSalesCommission: string;
+  acquiringFee?: string;
+  acquiringPercent?: number;
+  paymentProcessing?: string;
+  acquiringBank?: string;
+  ppvzReward?: string;
   deliveryService: string;
   penalty: string;
   bonusTypeName?: string;
   paidStorage: string;
   paidAcceptance: string;
   deduction: string;
+  additionalPayment?: string;
+  rebillLogisticCost?: string;
+  rebillLogisticOrg?: string;
+  cashbackAmount?: string;
+  cashbackDiscount?: string;
+  cashbackCommissionChange?: string;
   forPay: string;
   currency: string;
   saleDt: string;
+}
+
+export interface FinanceExpenseTotals {
+  delivery: number;
+  penalties: number;
+  storage: number;
+  acceptance: number;
+  deductions: number;
+  paymentFees: number;
+  additionalPayments: number;
+  wbCommission: number;
+  total: number;
+  uncategorized: number;
 }
 
 export interface UnitEconomicsItem {

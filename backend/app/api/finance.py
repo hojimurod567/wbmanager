@@ -220,7 +220,7 @@ async def get_sales_trend(scope: str = Query("annually", pattern="^(daily|weekly
 @router.post("/report/{report_id}/details")
 async def get_report_details(
     report_id: int,
-    limit: int = Query(100, ge=1, le=1000),
+    limit: int = Query(1000, ge=1, le=1000),
     rrd_id: int = Query(0)
 ):
     """

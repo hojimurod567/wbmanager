@@ -25,6 +25,10 @@ _RELEASE_URL = (
 _TOOLS_DIR = Path(__file__).resolve().parents[2] / "storage" / "tools" / "realesrgan-ncnn-vulkan"
 _MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 _MAX_PIXELS = 8_000_000
+# The Intel HD 620 can take longer than the request budget on multi-megapixel
+# photos. Cap the model input to keep local processing responsive; small images
+# remain untouched, while large images are resized with Lanczos before inference.
+_MODEL_MAX_PIXELS = 700_000
 _INSTALL_LOCK = threading.Lock()
 _ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 
@@ -120,7 +124,18 @@ async def upscale_image(file: UploadFile = File(...), scale: int = Form(2)):
         folder = Path(temp_dir)
         input_path = folder / f"input{suffix}"
         output_path = folder / "enhanced.png"
-        input_path.write_bytes(image_bytes)
+        with Image.open(BytesIO(image_bytes)) as image:
+            original_width, original_height = image.size
+            processed = image.copy()
+            if original_width * original_height > _MODEL_MAX_PIXELS:
+                ratio = (_MODEL_MAX_PIXELS / (original_width * original_height)) ** 0.5
+                target_size = (max(1, int(original_width * ratio)), max(1, int(original_height * ratio)))
+                processed = processed.resize(target_size, Image.Resampling.LANCZOS)
+                # PNG avoids a second lossy JPEG compression before inference.
+                input_path = folder / "input-optimized.png"
+                processed.save(input_path, format="PNG")
+            else:
+                input_path.write_bytes(image_bytes)
         await run_in_threadpool(_run_model, input_path, output_path, scale)
         output = output_path.read_bytes()
         with Image.open(BytesIO(output)) as enhanced:
@@ -128,5 +143,13 @@ async def upscale_image(file: UploadFile = File(...), scale: int = Form(2)):
         return Response(
             content=output,
             media_type="image/png",
-            headers={"X-Image-Width": str(width), "X-Image-Height": str(height), "Content-Disposition": "attachment; filename=enhanced.png"},
+            headers={
+                "X-Image-Width": str(width),
+                "X-Image-Height": str(height),
+                "X-Image-Original-Width": str(original_width),
+                "X-Image-Original-Height": str(original_height),
+                "X-Image-Processed-Width": str(processed.width),
+                "X-Image-Processed-Height": str(processed.height),
+                "Content-Disposition": "attachment; filename=enhanced.png",
+            },
         )

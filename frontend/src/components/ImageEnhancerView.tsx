@@ -13,6 +13,8 @@ export const ImageEnhancerView: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
+  const [sourceDimensions, setSourceDimensions] = useState<{ width: number; height: number } | null>(null);
+  const [optimized, setOptimized] = useState(false);
 
   useEffect(() => {
     if (!file) {
@@ -41,6 +43,8 @@ export const ImageEnhancerView: React.FC = () => {
     if (resultUrl) URL.revokeObjectURL(resultUrl);
     setResultUrl(null);
     setDimensions(null);
+    setSourceDimensions(null);
+    setOptimized(false);
     setError('');
     setFile(candidate);
   };
@@ -50,12 +54,12 @@ export const ImageEnhancerView: React.FC = () => {
     setBusy(true);
     setError('');
     try {
-      const blob = await api.upscaleProductImage(file, scale);
-      const url = URL.createObjectURL(blob);
+      const result = await api.upscaleProductImage(file, scale);
+      const url = URL.createObjectURL(result.blob);
       setResultUrl(url);
-      const bitmap = await createImageBitmap(blob);
-      setDimensions({ width: bitmap.width, height: bitmap.height });
-      bitmap.close();
+      setSourceDimensions({ width: result.originalWidth, height: result.originalHeight });
+      setDimensions({ width: result.width, height: result.height });
+      setOptimized(result.originalWidth !== result.processedWidth || result.originalHeight !== result.processedHeight);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Хатои номаълум ҳангоми беҳтар кардани акс.');
     } finally {
@@ -105,9 +109,10 @@ export const ImageEnhancerView: React.FC = () => {
           </div>
         </div>}
         {file && <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-slate-500">{(file.size / 1024 / 1024).toFixed(2)} МБ{dimensions ? ` · натиҷа ${dimensions.width} × ${dimensions.height} px` : ''}</p>
+          <p className="text-xs text-slate-500">{(file.size / 1024 / 1024).toFixed(2)} МБ{sourceDimensions ? ` · асл ${sourceDimensions.width} × ${sourceDimensions.height} px` : ''}{dimensions ? ` · натиҷа ${dimensions.width} × ${dimensions.height} px` : ''}</p>
           <button type="button" onClick={() => inputRef.current?.click()} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Акси дигар</button>
         </div>}
+        {optimized && <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">Барои коркарди устувор, андозаи акс пеш аз фиристодан ба модел мутобиқ карда шуд. Натиҷа аз рӯи андозаи намоишшуда ҳосил шудааст.</p>}
         <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => chooseFile(event.target.files?.[0])} />
       </div>
 
@@ -122,7 +127,7 @@ export const ImageEnhancerView: React.FC = () => {
         <button type="button" disabled={!file || busy} onClick={enhance} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:bg-slate-300">
           {busy ? <><LoaderCircle size={17} className="animate-spin" /> Моделро кор карда истодааст…</> : <><Sparkles size={16} /> Беҳтар кардани акс</>}
         </button>
-        {busy && <p className="mt-2 text-center text-[11px] text-slate-500">Ҳангоми истифодаи аввал модел ба таври худкор боргирӣ мешавад.</p>}
+        {busy && <p className="mt-2 text-center text-[11px] leading-5 text-slate-500">Коркард метавонад чанд дақиқа гирад. Аксҳои калон ба таври худкор барои пешгирӣ аз қатъшавӣ мутобиқ карда мешаванд.</p>}
         {resultUrl && <a href={resultUrl} download={`${file?.name.replace(/\.[^.]+$/, '') || 'image'}-enhanced.png`} className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"><Download size={16} /> Боргирии натиҷа</a>}
         {error && <div role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs leading-5 text-rose-800">{error}</div>}
         <div className="mt-5 border-t border-slate-100 pt-4">
